@@ -43,11 +43,13 @@ jobs:
             -b "${{ inputs.branch }}" --depth=1 --no-clone-bundle --no-tags </dev/null
           repo list | wc -l
 
-      - name: Salva manifest con revisioni fissate
+            - name: Salva manifest e commit del manifest
         run: |
           cd aosp
-          repo manifest -r -o ../pinned-manifest.xml
-
+          repo manifest -o ../manifest.xml
+          git -C .repo/manifests rev-parse HEAD > ../manifest-sha.txt
+          cat ../manifest-sha.txt
+          
       - name: Sync parziale
         if: inputs.mode == 'partial-sync'
         run: |
@@ -56,8 +58,10 @@ jobs:
           du -sh . || true
           df -h /
 
-      - name: Carica manifest
+            - name: Carica manifest
         uses: actions/upload-artifact@v4
         with:
-          name: pinned-manifest-${{ inputs.branch }}
-          path: pinned-manifest.xml
+          name: manifest-${{ inputs.branch }}
+          path: |
+            manifest.xml
+            manifest-sha.txt
